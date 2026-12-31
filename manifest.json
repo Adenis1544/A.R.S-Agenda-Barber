@@ -1,0 +1,25 @@
+{
+  "name": "ADENIS R.S BARBER",
+  "short_name": "Adenis Barber",
+  "description": "Agenda tu corte, barba, cejas o domicilio en ADENIS R.S BARBER.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070907",
+  "theme_color": "#84cc16",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "1000066179.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "1000066179.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

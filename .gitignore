@@ -1,0 +1,21 @@
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Dependencias / builds (por si agregas herramientas luego)
+node_modules/
+dist/
+build/
+*.log
+
+# Secretos o respaldos locales
+.env
+.env.*
+*.bak

@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ADENIS R.S BARBER | Agenda tu Cita</title>
+  <meta name="description" content="Agenda tu corte, barba, cejas o domicilio en ADENIS R.S BARBER. Calidad, Estilo y Confianza en Guáimaro." />
+  <meta name="theme-color" content="#84cc16" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="ADENIS R.S BARBER | Agenda tu Cita" />
+  <meta property="og:description" content="Calidad, Estilo y Confianza. Reserva tu turno en segundos, acumula sellos de fidelidad y pide productos a domicilio." />
+  <meta property="og:image" content="1000066179.jpg" />
+
+  <link rel="icon" type="image/jpeg" href="1000066179.jpg" />
+  <link rel="apple-touch-icon" href="1000066179.jpg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="back-btn" id="backPageBtn" type="button" onclick="goBackPage()" style="display:none;" aria-label="Volver">
+      <i class="fas fa-chevron-left"></i>
+    </button>
+    <img src="1000066179.jpg" alt="Logo" class="topbar-logo" />
+    <span class="topbar-brand" id="topbarBrand">ADENIS R.S BARBER</span>
+  </div>
+  <div class="topbar-actions">
+    <button class="icon-circle-btn" type="button" onclick="openPage('avisos')" aria-label="Notificaciones">
+      <i class="far fa-bell"></i>
+      <span class="notif-badge" id="topbarNotifCount">1</span>
+    </button>
+    <button class="hamburger-btn" type="button" onclick="toggleSideMenu(true)" aria-label="Abrir menú">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<nav class="side-menu" id="sideMenu" aria-label="Menú principal">
+  <div class="side-menu-head">
+    <strong>Menú</strong>
+    <button type="button" class="close-menu-btn" onclick="toggleSideMenu(false)" aria-label="Cerrar menú">&times;</button>
+  </div>
+  <button type="button" class="menu-link" onclick="toggleSideMenu(false); openPage('inicio');"><i class="fas fa-home"></i> Inicio</button>
+  <button type="button" class="menu-link" onclick="toggleSideMenu(false); openPage('avisos');"><i class="far fa-bell"></i> Notificaciones</button>
+  <button type="button" class="menu-link" onclick="toggleSideMenu(false); openPage('fidelidad');"><i class="fas fa-crown"></i> Tarjeta de Fidelidad</button>
+  <button type="button" class="menu-link" onclick="toggleSideMenu(false); openPage('agenda');"><i class="fas fa-calendar-check"></i> Agendar Cita</button>
+  <button type="button" class="menu-link" onclick="toggleSideMenu(false); openPage('citas');"><i class="fas fa-calendar-times"></i> Mis Citas / Cancelar</button>
+  <button type="button" class="menu-link" onclick="toggleSideMenu(false); openPage('tienda');"><i class="fas fa-store"></i> Tienda</button>
+  <button type="button" class="menu-link" onclick="toggleSideMenu(false); openPage('galeria');"><i class="fas fa-images"></i> Trabajos, Horario y Reseñas</button>
+  <hr class="menu-divider" />
+  <button type="button" class="btn btn-gold" onclick="toggleSideMenu(false); openPinModal();"><i class="fas fa-lock"></i> Panel del Barbero</button>
+  <button type="button" class="btn btn-secondary" style="margin-top:8px;" onclick="toggleSideMenu(false); openRegisterBarberModal();"><i class="fas fa-user-plus"></i> ¿Eres barbero? Únete (1 mes gratis)</button>
+  <button type="button" class="btn btn-primary" style="margin-top:8px;" onclick="downloadApp()"><i class="fas fa-download"></i> Descargar Aplicación</button>
+  <button type="button" class="btn btn-secondary" style="margin-top:8px;" onclick="sharePage()"><i class="fas fa-share-alt"></i> Compartir Página</button>
+  <button type="button" class="btn btn-secondary" style="margin-top:8px; border-color:var(--primary); color:#bef264;" onclick="toggleSideMenu(false); openSuperAdminModal();"><i class="fas fa-shield-alt"></i> Panel Super Admin</button>
+</nav>
+<div class="menu-overlay" id="menuOverlay" onclick="toggleSideMenu(false)"></div>
+
+<main class="container">
+  <!-- PÁGINA 1: INICIO -->
+  <section class="page-view active" id="page-inicio">
+    <div class="hero">
+      <img id="heroImg" src="1798409224890.jpg" alt="ADENIS R.S BARBER" />
+      <div class="hero-cta-overlay">
+        <button type="button" class="btn btn-primary" onclick="openPage('agenda')"><i class="fas fa-calendar-check"></i> Agendar ahora</button>
+        <button type="button" class="btn btn-gold" onclick="openPage('agenda'); goToStep(1);"><i class="fas fa-tags"></i> Ver precios</button>
+      </div>
+    </div>
+
+    <div class="quick-grid">
+      <button type="button" class="quick-tile" onclick="openPage('agenda')">
+        <i class="fas fa-cut"></i>
+        <strong>Agendar Cita</strong>
+        <span>Elige servicio y hora</span>
+      </button>
+      <button type="button" class="quick-tile" onclick="openPage('tienda')">
+        <i class="fas fa-store"></i>
+        <strong>Tienda</strong>
+        <span>Herramientas y cuidado</span>
+      </button>
+      <button type="button" class="quick-tile" onclick="openPage('fidelidad')">
+        <i class="fas fa-crown"></i>
+        <strong>Fidelidad</strong>
+        <span>5.º 50% / 10.º Gratis</span>
+      </button>
+      <button type="button" class="quick-tile" onclick="openPage('citas')">
+        <i class="fas fa-calendar-times"></i>
+        <strong>Mis Citas</strong>
+        <span>Cancelar o reagendar</span>
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><i class="fas fa-compass"></i> Más Secciones</div>
+      <div class="btn-row" style="margin-top:0; flex-direction:column;">
+        <button type="button" class="btn btn-secondary" onclick="openPage('avisos')"><i class="far fa-bell"></i> Ver Notificaciones y Avisos</button>
+        <button type="button" class="btn btn-secondary" onclick="openPage('galeria')"><i class="fas fa-images"></i> Trabajos, Horario y Reseñas</button>
+        <button type="button" class="btn btn-gold" onclick="openPinModal()"><i class="fas fa-wallet"></i> Finanzas y Panel del Barbero</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PÁGINA 2: AVISOS -->
+  <section class="page-view" id="page-avisos">
+    <div class="card" id="noticesCard">
+      <div class="section-title"><i class="far fa-bell"></i> Notificaciones</div>
+      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">Consulta nuevas reservas, recordatorios de hoy y avisos de suscripción.</p>
+      <button class="btn btn-secondary" type="button" onclick="openPinModal()"><i class="fas fa-cog"></i> Configurar avisos</button>
+      <div class="notice-banner-box">
+        <h4>Tu barbería, siempre activa</h4>
+        <p>Gestiona tus turnos, pedidos de tienda y renovaciones desde tu panel.</p>
+        <button class="btn btn-primary" type="button" onclick="openPinModal()">Abrir panel / Suscripción</button>
+      </div>
+      <div class="notice-sublist">
+        <div><strong>Reservas sin leer</strong><span id="unreadBookingsCount">0 pendientes</span></div>
+        <div><strong>Recordatorios de hoy y mañana</strong><span>Envío manual por WhatsApp</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PÁGINA 3: FIDELIDAD -->
+  <section class="page-view" id="page-fidelidad">
+    <div class="card loyalty-card" id="loyaltyCard">
+      <div class="section-title"><i class="fas fa-crown" style="color:var(--gold)"></i> Tarjeta de Fidelidad</div>
+      <p class="loyalty-sub"><strong>5.º corte:</strong> 50% de descuento &nbsp;&bull;&nbsp; <strong>10.º corte:</strong> ¡GRATIS!</p>
+      <div class="loyalty-check-row">
+        <input type="tel" id="loyaltyPhoneInput" placeholder="Tu WhatsApp para ver tus cortes" />
+        <button class="btn btn-gold" type="button" style="width:auto; padding:0 14px;" onclick="checkLoyaltyPublic()">Ver</button>
+      </div>
+      <div class="stamps-grid" id="loyaltyStamps"></div>
+      <div id="loyaltyStatusMsg" class="loyalty-msg">Ingresa tu número para consultar tus sellos completados.</div>
+      <button class="btn btn-secondary" type="button" id="shareLoyaltyBtn" style="margin-top:10px; display:none;" onclick="shareLoyaltyCard()">
+        <i class="fab fa-whatsapp" style="color:var(--whatsapp)"></i> Compartir mi tarjeta de sellos
+      </button>
+    </div>
+  </section>
+
+  <!-- PÁGINA 4: AGENDA -->
+  <section class="page-view" id="page-agenda">
+    <div class="card" id="bookingCard">
+      <div class="section-title"><i class="fas fa-calendar-check"></i> Agenda tu Cita</div>
+      <div class="steps-indicator">
+        <div class="step-pill active" id="pill1">1. Servicios</div>
+        <div class="step-pill" id="pill2">2. Día y Hora</div>
+        <div class="step-pill" id="pill3">3. Tus Datos</div>
+      </div>
+
+      <div class="step-pane active" id="step1">
+        <div class="filter-tabs" id="serviceFilterTabs">
+          <button type="button" class="filter-tab active" onclick="setServiceFilter('Todos', this)">Todos</button>
+          <button type="button" class="filter-tab" onclick="setServiceFilter('Cortes', this)">Cortes</button>
+          <button type="button" class="filter-tab" onclick="setServiceFilter('Barba/Cejas', this)">Barba/Cejas</button>
+          <button type="button" class="filter-tab" onclick="setServiceFilter('Combos', this)">Combos</button>
+        </div>
+        <div id="servicesList"></div>
+        <label style="margin-top:12px;">¿Dónde deseas el servicio?</label>
+        <div class="radio-row">
+          <div class="radio-pill active" id="locLocalBtn" onclick="selectLocation('local')"><i class="fas fa-store"></i> En el local</div>
+          <div class="radio-pill" id="locHomeBtn" onclick="selectLocation('domicilio')"><i class="fas fa-motorcycle"></i> Domicilio (+<span id="homeFeeLabel">1000</span> CUP)</div>
+        </div>
+        <div class="summary-bar">
+          <div>Total: <strong style="color:var(--gold)" id="totalPrice">0 CUP</strong></div>
+          <div>Duración aprox: <strong id="totalTime">0 min</strong></div>
+        </div>
+        <button class="btn btn-primary" type="button" onclick="goToStep(2)">Continuar a Día y Hora <i class="fas fa-arrow-right"></i></button>
+      </div>
+
+      <div class="step-pane" id="step2">
+        <label for="bookingDate">Selecciona el día:</label>
+        <input type="date" id="bookingDate" onchange="selectedTime=''; renderTimes();" />
+        <div id="dayClosedNotice" class="notice-err" style="display:none;"><i class="fas fa-ban"></i> Este día no hay citas disponibles (Día libre / Pausado).</div>
+        <label style="margin-top:12px;">Horarios disponibles (se bloquean automáticamente según duración):</label>
+        <div class="time-grid" id="timeGrid"></div>
+        <div class="btn-row">
+          <button class="btn btn-secondary" type="button" onclick="goToStep(1)">Atrás</button>
+          <button class="btn btn-primary" type="button" onclick="goToStep(3)">Continuar <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <div class="step-pane" id="step3">
+        <label for="clientPhone">Número de teléfono (WhatsApp):</label>
+        <div style="display:flex; gap:6px;">
+          <input type="tel" id="clientPhone" placeholder="Ej: 5363139145 o 63139145" oninput="previewLoyaltyDiscount()" />
+          <button class="btn btn-secondary" type="button" style="width:auto; padding:0 12px; font-size:0.8rem;" onclick="repeatLastBooking()">Repetir última</button>
+        </div>
+        <div id="bookingLoyaltyPreview" class="loyalty-alert" style="display:none; margin-top:8px;"></div>
+
+        <label for="clientName">Nombre y Apellido:</label>
+        <input type="text" id="clientName" placeholder="Tu nombre" />
+
+        <label for="clientType">Tipo de cliente (opcional):</label>
+        <select id="clientType">
+          <option value="Adulto">Adulto</option>
+          <option value="Niño">Niño</option>
+        </select>
+
+        <div id="homeAddressWrap" style="display:none;">
+          <label for="homeAddress">Dirección a domicilio (solo dentro de <span id="homeMuniLabel">Guáimaro</span>):</label>
+          <input type="text" id="homeAddress" placeholder="Calle, número, reparto o referencia..." />
+        </div>
+
+        <label>Método de pago (en CUP):</label>
+        <div class="radio-row">
+          <div class="radio-pill active" id="payCashBtn" onclick="selectPayment('Efectivo')"><i class="fas fa-money-bill-wave"></i> Efectivo</div>
+          <div class="radio-pill" id="payTransBtn" onclick="selectPayment('Transferencia')"><i class="fas fa-credit-card"></i> Transferencia</div>
+        </div>
+
+        <div class="transfer-box" id="transferBox">
+          <div><strong>Datos para Transferencia (CUP):</strong></div>
+          <div>Tarjeta: <strong id="cardNumberText">9212-1299-7180-2139</strong></div>
+          <div style="font-size:0.8rem; color:var(--gold); margin-top:4px;"><i class="fas fa-camera"></i> Recuerda enviar la captura del comprobante junto con tu solicitud por WhatsApp.</div>
+          <button class="copy-btn" type="button" onclick="copyCard()"><i class="fas fa-copy"></i> Copiar número de tarjeta</button>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-secondary" type="button" onclick="goToStep(2)">Atrás</button>
+          <button class="btn btn-primary" type="button" onclick="submitBooking()">Enviar Solicitud</button>
+        </div>
+        <div class="policy-note">Tolerancia de 10 minutos; avísanos con tiempo si no puedes asistir.</div>
+      </div>
+
+      <div class="step-pane" id="stepDone" style="text-align:center;">
+        <i class="fas fa-check-circle" style="font-size:2.4rem; color:var(--gold); margin-bottom:8px;"></i>
+        <h3 style="margin-bottom:6px;">Solicitud recibida</h3>
+        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:10px;">Tu cita está <strong>pendiente de confirmación</strong>. Envía ahora el mensaje a mi número:</p>
+        <div id="doneLoyaltyNotice" class="loyalty-alert" style="display:none;"></div>
+        <div class="btn-row" style="flex-direction:column;">
+          <a id="sendWaLink" class="btn btn-wa" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> Enviar mensaje por WhatsApp</a>
+          <button class="btn btn-secondary" type="button" onclick="resetBooking()">Agendar otra cita</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PÁGINA 5: MIS CITAS -->
+  <section class="page-view" id="page-citas">
+    <div class="card" id="manageBookingCard">
+      <div class="section-title"><i class="fas fa-calendar-times"></i> Gestionar o Cancelar mi Cita</div>
+      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:8px;">¿Tuviste un imprevisto? Ingresa tu WhatsApp para ver tu próxima cita, cancelarla o reagendarla.</p>
+      <div class="loyalty-check-row">
+        <input type="tel" id="managePhoneInput" placeholder="Tu número de WhatsApp" />
+        <button class="btn btn-secondary" type="button" style="width:auto; padding:0 14px;" onclick="lookupClientBookings()">Buscar</button>
+      </div>
+      <div id="manageBookingsResult"></div>
+      <a class="btn btn-secondary" id="lateWaLink" style="margin-top:8px;" href="https://wa.me/5363139145" target="_blank" rel="noopener">
+        <i class="fas fa-running" style="color:var(--gold)"></i> Estoy llegando tarde / Escribir por WA
+      </a>
+    </div>
+  </section>
+
+  <!-- PÁGINA 6: TIENDA -->
+  <section class="page-view" id="page-tienda">
+    <div class="card" id="shopCard">
+      <div class="section-title"><i class="fas fa-store"></i> Tienda de Barbería (A Domicilio)</div>
+      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">Entregas solo dentro de <strong id="municipalityLabel">Guáimaro</strong>. Envío: <strong id="deliveryFeeLabel">200 CUP</strong>.</p>
+      <div class="filter-tabs" id="shopFilterTabs">
+        <button type="button" class="filter-tab active" onclick="setShopFilter('Todos', this)">Todos</button>
+        <button type="button" class="filter-tab" onclick="setShopFilter('Herramientas', this)">Herramientas</button>
+        <button type="button" class="filter-tab" onclick="setShopFilter('Cuidado', this)">Cuidado</button>
+        <button type="button" class="filter-tab" onclick="setShopFilter('Combos', this)">Combos</button>
+      </div>
+      <div class="shop-grid" id="shopGrid"></div>
+      <div class="cart-box">
+        <strong style="display:block; margin-bottom:6px;"><i class="fas fa-shopping-cart"></i> Tu carrito</strong>
+        <div id="cartItems"></div>
+        <div style="display:flex; justify-content:space-between; font-size:0.88rem; margin-top:8px;"><span>Subtotal:</span><strong id="cartSubtotal">0 CUP</strong></div>
+        <div style="display:flex; justify-content:space-between; font-size:0.95rem; color:var(--gold); margin-top:4px;"><span>Total con envío:</span><strong id="cartTotal">0 CUP</strong></div>
+        <label for="shopName">Tu nombre:</label><input type="text" id="shopName" placeholder="Nombre y apellido" />
+        <label for="shopPhone">Teléfono (WhatsApp):</label><input type="tel" id="shopPhone" placeholder="Ej: 5363139145" />
+        <label for="shopAddress">Dirección de envío:</label><input type="text" id="shopAddress" placeholder="Calle, # casa, entre calles, reparto..." />
+        <label style="display:flex; align-items:center; gap:8px; margin-top:10px; color:var(--text); font-size:0.84rem;">
+          <input type="checkbox" id="shopConfirmLocal" style="width:auto;" /> Confirmo que la dirección está dentro de <span id="shopMuniConfirm">Guáimaro</span>.
+        </label>
+        <button class="btn btn-wa" type="button" style="margin-top:10px;" onclick="sendShopOrder()"><i class="fab fa-whatsapp"></i> Registrar y Pedir por WhatsApp</button>
+        <div class="note-warn">Si tu dirección está fuera del municipio, escríbeme antes para cotizar.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PÁGINA 7: GALERÍA, HORARIO Y RESEÑAS -->
+  <section class="page-view" id="page-galeria">
+    <div class="card" id="scheduleCard">
+      <div class="section-title"><i class="fas fa-map-marker-alt"></i> Horario y Ubicación</div>
+      <p style="font-size:0.9rem; color:var(--muted); margin-bottom:6px;" id="scheduleDisplay"></p>
+      <p class="lunch-note" id="lunchNoteDisplay"></p>
+      <a class="btn btn-secondary" id="mapsLink" href="https://maps.google.com/?q=Guaimaro+Camaguey+Cuba" target="_blank" rel="noopener">
+        <i class="fas fa-directions" style="color:var(--primary)"></i> Cómo llegar (Google Maps)
+      </a>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><i class="fas fa-images"></i> Mis Trabajos</div>
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">Toca cualquier foto para ampliarla y pedir ese mismo estilo.</p>
+      <div class="gallery-grid" id="galleryGrid"></div>
+      <a class="btn btn-secondary" href="https://instagram.com/suarezadenisramirez" target="_blank" rel="noopener">
+        <i class="fab fa-instagram" style="color:#a3e635"></i> Ver más trabajos en Instagram
+      </a>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><i class="fas fa-star"></i> Reseñas de Clientes</div>
+      <div id="reviewsList"></div>
+      <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;">
+      <input type="text" id="revName" placeholder="Tu nombre" style="margin-bottom:6px;">
+      <select id="revStars" style="margin-bottom:6px;">
+        <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+        <option value="4">⭐⭐⭐⭐ (4)</option>
+        <option value="3">⭐⭐⭐ (3)</option>
+        <option value="2">⭐⭐ (2)</option>
+        <option value="1">⭐ (1)</option>
+      </select>
+      <textarea id="revText" rows="2" placeholder="Cuéntanos qué tal te pareció tu corte..."></textarea>
+      <button class="btn btn-primary" type="button" style="margin-top:8px;" onclick="addReview()">Publicar Reseña</button>
+    </div>
+  </section>
+
+  <!-- PÁGINA 8: AJUSTES RÁPIDOS + MI PÁGINA PÚBLICA -->
+  <section class="page-view" id="page-ajustes">
+    <div class="public-page-card">
+      <div class="pp-header">
+        <h3 class="pp-title">Mi página pública</h3>
+        <span class="pp-status" id="ppStatusBadge">
+          <i class="fas fa-circle"></i> <span id="ppStatusText">No disponible al público</span>
+        </span>
+      </div>
+
+      <div class="pp-url-box">
+        <span id="ppUrlText">Cargando enlace...</span>
+        <button type="button" class="pp-url-copy-icon" onclick="copyPublicUrl()" aria-label="Copiar enlace">
+          <i class="far fa-copy"></i>
+        </button>
+      </div>
+
+      <div class="pp-actions">
+        <button type="button" class="pp-btn" onclick="copyPublicUrl()">
+          <i class="far fa-copy"></i> Copiar
+        </button>
+        <button type="button" class="pp-btn" onclick="sharePage()">
+          <i class="fas fa-share-alt"></i> Compartir
+        </button>
+        <button type="button" class="pp-btn" onclick="openPublicQR()">
+          <i class="fas fa-qrcode"></i> Mi QR
+        </button>
+      </div>
+
+      <button type="button" class="pp-config-link" onclick="togglePublicConfig()">
+        Configurar mi página <i class="fas fa-chevron-right"></i>
+      </button>
+
+      <div id="ppConfigBox" class="pp-config-box" style="display:none;">
+        <label for="ppCustomUrl">Enlace personalizado (opcional, si no se usa el de GitHub Pages):</label>
+        <input type="url" id="ppCustomUrl" placeholder="https://tu-usuario.github.io/tu-repo/" />
+        <label class="pp-toggle-label">
+          <input type="checkbox" id="ppIsPublicToggle" />
+          <span>Página disponible al público</span>
+        </label>
+        <button type="button" class="btn btn-primary" style="margin-top:10px; padding:9px;" onclick="savePublicPageConfig()">
+          Guardar cambios
+        </button>
+      </div>
+
+      <div id="ppQrContainer" class="pp-qr-container" style="display:none;">
+        <img id="ppQrImg" alt="Código QR de mi página" />
+        <button type="button" class="btn btn-secondary" style="margin-top:8px; padding:7px;" onclick="document.getElementById('ppQrContainer').style.display='none'">
+          Cerrar QR
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><i class="fas fa-sliders-h"></i> Ajustes y Accesos</div>
+      <div class="btn-row" style="margin-top:0; flex-direction:column;">
+        <button type="button" class="btn btn-gold" onclick="openPinModal()"><i class="fas fa-lock"></i> Panel del Barbero / Finanzas</button>
+        <button type="button" class="btn btn-secondary" onclick="openRegisterBarberModal()"><i class="fas fa-user-plus"></i> ¿Eres barbero? Únete (1 mes gratis)</button>
+        <button type="button" class="btn btn-primary" onclick="downloadApp()"><i class="fas fa-download"></i> Descargar Aplicación</button>
+        <button type="button" class="btn btn-secondary" onclick="sharePage()"><i class="fas fa-share-alt"></i> Compartir Página</button>
+        <button type="button" class="btn btn-secondary" onclick="openSuperAdminModal()"><i class="fas fa-shield-alt"></i> Panel Super Admin</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer">© 2026 <span id="footerBrand">ADENIS R.S BARBER</span> &bull; <span id="footerPhone">+53 63139145</span></div>
+</main>
+
+<nav class="bottom-nav" id="bottomNav" aria-label="Navegación inferior">
+  <button type="button" class="bnav-btn active" data-tab="inicio" onclick="openPage('inicio')">
+    <i class="fas fa-home"></i><span>Inicio</span>
+  </button>
+  <button type="button" class="bnav-btn" data-tab="agenda" onclick="openPage('agenda')">
+    <i class="fas fa-calendar-alt"></i><span>Agenda</span>
+  </button>
+  <button type="button" class="bnav-btn" data-tab="tienda" onclick="openPage('tienda')">
+    <i class="fas fa-store"></i><span>Tienda</span>
+  </button>
+  <button type="button" class="bnav-btn" data-tab="galeria" onclick="openPage('galeria')">
+    <i class="fas fa-images"></i><span>Galería</span>
+  </button>
+  <button type="button" class="bnav-btn" data-tab="ajustes" onclick="openPage('ajustes')">
+    <i class="fas fa-sliders-h"></i><span>Ajustes</span>
+  </button>
+</nav>
+
+<div class="modal-bg" id="lightboxModal">
+  <div class="modal" style="text-align:center; padding:12px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <strong style="color:var(--gold);">Vista previa</strong>
+      <button type="button" onclick="closeLightbox()" style="background:none;border:none;color:#fff;font-size:1.5rem;cursor:pointer;">&times;</button>
+    </div>
+    <img id="lightboxImg" src="" alt="Trabajo" style="width:100%; max-height:60vh; object-fit:contain; border-radius:10px; background:#000;" />
+    <div class="btn-row">
+      <button type="button" class="btn btn-secondary" onclick="closeLightbox()">Cerrar</button>
+      <button type="button" class="btn btn-gold" onclick="requestStyleFromLightbox()"><i class="fas fa-cut"></i> Pedir este estilo</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<button class="bot-fab" type="button" onclick="toggleBot()" aria-label="Abrir asistente"><i class="fas fa-robot"></i></button>
+<div class="bot-window" id="botWindow">
+  <div class="bot-header">
+    <span><i class="fas fa-robot"></i> Asistente Barber</span>
+    <button type="button" onclick="toggleBot()" style="background:none;border:none;color:#090d07;font-size:1.1rem;cursor:pointer;">&times;</button>
+  </div>
+  <div class="bot-msgs" id="botMsgs">
+    <div class="msg bot">¡Hola! Soy el asistente de ADENIS R.S BARBER. Pregúntame por precios, horarios, domicilio, fidelidad o pagos.</div>
+  </div>
+  <div class="bot-input-row">
+    <input type="text" id="botInput" placeholder="Escribe tu pregunta..." onkeydown="if(event.key==='Enter') sendBotMsg()">
+    <button type="button" onclick="sendBotMsg()" aria-label="Enviar"><i class="fas fa-paper-plane"></i></button>
+  </div>
+</div>
+
+<div class="modal-bg" id="registerBarberModal">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3><i class="fas fa-user-plus" style="color:var(--gold)"></i> Únete como Barbero</h3>
+      <button type="button" onclick="closeRegisterBarber()" style="background:none;border:none;color:#fff;font-size:1.4rem;cursor:pointer;">&times;</button>
+    </div>
+    <p style="font-size:0.86rem; color:var(--muted); margin-bottom:10px;">Obtén tu propia agenda, tienda y control de clientes. <strong>¡1 mes GRATIS de prueba!</strong></p>
+    <label for="regShopName">Nombre de tu barbería:</label><input type="text" id="regShopName" placeholder="Ej: Estilo Urbano Barber" />
+    <label for="regPhone">Tu WhatsApp (con 53):</label><input type="tel" id="regPhone" placeholder="Ej: 5363139145" />
+    <label for="regPin">Crea tu PIN (mín. 4 dígitos):</label><input type="password" id="regPin" placeholder="Ej: 4321" />
+    <button class="btn btn-gold" type="button" style="margin-top:12px;" onclick="registerNewBarber()">Crear Cuenta Gratis</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="adminModal">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3><i class="fas fa-lock" style="color:var(--gold)"></i> Panel del Barbero</h3>
+      <button type="button" onclick="closeAdmin()" style="background:none;border:none;color:#fff;font-size:1.4rem;cursor:pointer;">&times;</button>
+    </div>
+    <div id="subBanner" class="sub-banner ok"></div>
+    <div class="admin-item" style="margin-bottom:12px;">
+      <strong style="color:var(--gold); display:block; margin-bottom:6px;">Renovar Plan (Transferencia CUP)</strong>
+      <div style="font-size:0.8rem; margin-bottom:8px;">
+        Tarjeta Admin: <strong>9212-1299-7180-2139</strong>
+        <button type="button" class="copy-btn" style="margin-top:6px;" onclick="copyOwnerCard()">Copiar tarjeta del dueño</button>
+      </div>
+      <div class="plans-grid">
+        <button type="button" class="plan-btn" onclick="selectPlanToPay('1 Semana', 500, 7)"><strong>500 CUP</strong><br/>1 Semana</button>
+        <button type="button" class="plan-btn" onclick="selectPlanToPay('1 Mes', 1000, 30)"><strong>1000 CUP</strong><br/>1 Mes</button>
+        <button type="button" class="plan-btn" onclick="selectPlanToPay('6 Meses', 5000, 180)"><strong>5000 CUP</strong><br/>6 Meses</button>
+        <button type="button" class="plan-btn" onclick="selectPlanToPay('1 Año', 10000, 365)"><strong>10000 CUP</strong><br/>1 Año</button>
+      </div>
+    </div>
+
+    <div id="barberPanelContent">
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-val" id="statCash">0 CUP</div><div class="stat-lbl">Efectivo Hoy</div></div>
+        <div class="stat-box"><div class="stat-val" id="statTrans">0 CUP</div><div class="stat-lbl">Transferencia Hoy</div></div>
+        <div class="stat-box"><div class="stat-val" id="statExp">0 CUP</div><div class="stat-lbl">Gastos Hoy</div></div>
+        <div class="stat-box"><div class="stat-val" id="statNet">0 CUP</div><div class="stat-lbl">Ganancia Neta</div></div>
+        <div class="stat-box"><div class="stat-val" id="statTicket">0 CUP</div><div class="stat-lbl">Ticket prom.</div></div>
+      </div>
+
+      <h4 style="margin:10px 0 6px;">Citas</h4><div id="adminBookings"></div>
+      <h4 style="margin:12px 0 6px;">Pedidos de Tienda</h4><div id="adminOrders"></div>
+
+      <h4 style="margin:12px 0 6px;">Gastos del Día</h4>
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="expDesc" placeholder="Concepto" />
+        <input type="number" id="expAmt" min="1" placeholder="CUP" style="max-width:110px;" />
+        <button class="btn btn-secondary" type="button" style="width:auto;" onclick="addExpense()">+</button>
+      </div>
+
+      <h4 style="margin:12px 0 6px;">Pausar Día / Día Libre</h4>
+      <div style="display:flex; gap:6px;">
+        <input type="date" id="pauseDateInput" />
+        <button class="btn btn-secondary" type="button" style="width:auto;" onclick="togglePauseDate()">Alternar</button>
+      </div>
+      <div id="pausedList" style="font-size:0.8rem; color:var(--muted); margin-top:4px;"></div>
+
+      <h4 style="margin:12px 0 6px;">Servicios</h4>
+      <input type="hidden" id="admSrvId" />
+      <input type="text" id="admSrvName" placeholder="Nombre del servicio" style="margin-bottom:6px;" />
+      <div style="display:flex; gap:6px; margin-bottom:6px;">
+        <input type="number" id="admSrvPrice" min="1" placeholder="Precio CUP" />
+        <input type="number" id="admSrvMins" min="5" placeholder="Minutos" />
+      </div>
+      <select id="admSrvCat" style="margin-bottom:6px;">
+        <option value="Cortes">Cortes</option>
+        <option value="Barba/Cejas">Barba/Cejas</option>
+        <option value="Combos">Combos</option>
+      </select>
+      <input type="file" id="admSrvPhoto" accept="image/*" style="margin-bottom:6px;" />
+      <div class="btn-row" style="margin-top:0; margin-bottom:8px;">
+        <button class="btn btn-gold" type="button" id="admSrvSubmitBtn" onclick="adminSaveService()">Agregar servicio</button>
+        <button class="btn btn-secondary" type="button" id="admSrvCancelBtn" style="display:none; width:auto;" onclick="adminCancelEditService()">Cancelar</button>
+      </div>
+      <div id="adminServicesList"></div>
+
+      <h4 style="margin:12px 0 6px;">Tienda</h4>
+      <input type="text" id="admProdName" placeholder="Nombre del producto" style="margin-bottom:6px;" />
+      <div style="display:flex; gap:6px; margin-bottom:6px;">
+        <input type="number" id="admProdPrice" min="1" placeholder="Precio CUP" />
+        <input type="text" id="admProdDesc" placeholder="Descripción breve" />
+      </div>
+      <select id="admProdCat" style="margin-bottom:6px;">
+        <option value="Herramientas">Herramientas</option>
+        <option value="Cuidado">Cuidado</option>
+        <option value="Combos">Combos</option>
+      </select>
+      <input type="file" id="admProdPhoto" accept="image/*" style="margin-bottom:6px;" />
+      <button class="btn btn-secondary" type="button" style="margin-bottom:8px;" onclick="adminAddProduct()">Agregar producto</button>
+      <div id="adminShopList"></div>
+
+      <h4 style="margin:12px 0 6px;">Fotos de Portada y Galería</h4>
+      <div class="btn-row" style="margin-top:0;">
+        <label class="btn btn-secondary" style="margin:0; cursor:pointer;">Cambiar Portada <input type="file" accept="image/*" style="display:none;" onchange="changeHeroPhoto(event)" /></label>
+        <button class="btn btn-secondary" type="button" style="width:auto;" onclick="resetHeroPhoto()">Restaurar</button>
+      </div>
+      <label class="btn btn-secondary" style="margin-top:8px; cursor:pointer;">Subir Foto a Galería <input type="file" accept="image/*" style="display:none;" onchange="uploadPhoto(event)" /></label>
+
+      <div class="admin-settings-card">
+        <div class="admin-settings-title"><i class="fas fa-sliders-h"></i> Ajustes de la Página y Horarios</div>
+        <label for="cfgShopName">Nombre de la Barbería:</label><input type="text" id="cfgShopName" />
+        <label for="cfgPhone">Teléfono WhatsApp (con 53):</label><input type="text" id="cfgPhone" />
+        <label for="cfgMuni">Municipio / Ubicación:</label><input type="text" id="cfgMuni" />
+        <label for="cfgHomeFee">Costo de Servicio a Domicilio (CUP):</label><input type="number" id="cfgHomeFee" min="0" />
+        <label for="cfgDeliveryFee">Costo de Envío Tienda (CUP):</label><input type="number" id="cfgDeliveryFee" min="0" />
+        <label for="cfgWeekText">Horario Lunes a Sábado:</label><input type="text" id="cfgWeekText" />
+        <label for="cfgSunText">Horario Domingos:</label><input type="text" id="cfgSunText" />
+        <label for="cfgLunchNote">Nota de almuerzo:</label><input type="text" id="cfgLunchNote" />
+        <button class="btn btn-primary" type="button" style="margin-top:12px;" onclick="saveSiteSettings()">Guardar Ajustes</button>
+      </div>
+
+      <div class="btn-row" style="margin-top:8px;">
+        <button class="btn btn-secondary" type="button" onclick="exportBackup()"><i class="fas fa-file-export"></i> Respaldar Datos</button>
+        <label class="btn btn-secondary" style="margin:0; cursor:pointer;"><i class="fas fa-file-import"></i> Restaurar <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" /></label>
+      </div>
+
+      <button class="btn btn-secondary" type="button" style="margin-top:10px;" onclick="generateQR()"><i class="fas fa-qrcode"></i> Generar QR de la Página</button>
+      <div id="qrBox"><img id="qrImg" alt="QR" /></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="superAdminModal">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3><i class="fas fa-shield-alt" style="color:var(--primary)"></i> Panel Super Admin</h3>
+      <button type="button" onclick="closeSuperAdmin()" style="background:none;border:none;color:#fff;font-size:1.4rem;cursor:pointer;">&times;</button>
+    </div>
+    <div id="superAdminBarbersList"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="script.js"></script>
+</body>
+</html>
