@@ -7,9 +7,9 @@ const CARD_NUMBER = "9212-1299-7180-2139";
 const DEFAULT_HERO = "1798409224890.jpg";
 const APP_ICON = "1000066179.jpg";
 
-// Pega aquí tus claves de Supabase antes de hacer commit en GitHub
-const SUPABASE_URL = "";
-const SUPABASE_ANON_KEY = "";
+// Claves de Supabase ya configuradas
+const SUPABASE_URL = "https://ubrtcolzsriuhwqsuljq.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_Zf9WovqBGMONLRj4dS-RCQ__eOMhjFv";
 const cloud = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   : null;
@@ -105,23 +105,27 @@ function sanitizeImgUrl(url) {
   return "";
 }
 
-const getStore = (k, def) => {
-  try { const raw = localStorage.getItem(k); return raw ? JSON.parse(raw) : def; } catch { return def; }
-};
-const setStore = (k, v) => {
-  try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { showToast("Almacenamiento lleno."); return false; }
-};
+// Estado en memoria (sin localStorage)
+const memoryStore = new Map();
+const getStore = (k, def) => (memoryStore.has(k) ? memoryStore.get(k) : def);
+const setStore = (k, v) => { memoryStore.set(k, v); return true; };
 
 async function cloudSave(table, id, data) {
   if (!cloud) return;
   const { error } = await cloud.from(table).upsert({ id: String(id), data }, { onConflict: "id" });
-  if (error) console.warn("Supabase error:", table, error.message);
+  if (error) {
+    console.warn("Supabase error:", table, error.message);
+    showToast("Error guardando en Supabase.");
+  }
 }
 
 async function cloudDelete(table, id) {
   if (!cloud) return;
   const { error } = await cloud.from(table).delete().eq("id", String(id));
-  if (error) console.warn("Supabase delete error:", table, error.message);
+  if (error) {
+    console.warn("Supabase delete error:", table, error.message);
+    showToast("Error borrando en Supabase.");
+  }
 }
 
 function formatDateLocalISO(d) {
@@ -155,7 +159,6 @@ document.addEventListener("keydown", (e) => {
   if (el) el.addEventListener("click", (e) => { if (e.target === el) el.style.display = "none"; });
 });
 
-/* ===== MI PÁGINA PÚBLICA (DINÁMICA PARA GITHUB PAGES) ===== */
 function getAutoSiteUrl() {
   if (window.location.protocol === "http:" || window.location.protocol === "https:") {
     const cleanPath = window.location.pathname.replace(/index\.html$/i, "");
@@ -235,7 +238,7 @@ function savePublicPageConfig() {
   setStore("ab_public_page", publicPageCfg);
   renderPublicPageCard();
   togglePublicConfig();
-  showToast("Configuración de página pública guardada.");
+  showToast("Configuración de página pública guardada (en memoria).");
 }
 
 async function sharePage() {
@@ -336,7 +339,7 @@ function applySettingsToUI() {
 async function syncFromSupabase() {
   if (!cloud) return;
   const [stg, srv, prd, bk, ord, rev, brb] = await Promise.all([
-    cloud.from("settings").select("data").eq("id", 1).maybeSingle(),
+    cloud.from("settings").select("data").eq("id", "1").maybeSingle(),
     cloud.from("services").select("data"),
     cloud.from("products").select("data"),
     cloud.from("bookings").select("data"),
@@ -375,12 +378,12 @@ function changeHeroPhoto(e) {
   const r = new FileReader();
   r.onload = ev => {
     settings.heroImg = sanitizeImgUrl(ev.target.result);
-    if (setStore("ab_settings", settings)) { cloudSave("settings", 1, settings); applySettingsToUI(); showToast("Portada actualizada."); }
+    if (setStore("ab_settings", settings)) { cloudSave("settings", "1", settings); applySettingsToUI(); showToast("Portada actualizada."); }
     e.target.value = "";
   };
   r.readAsDataURL(file);
 }
-function resetHeroPhoto() { settings.heroImg = ""; setStore("ab_settings", settings); cloudSave("settings", 1, settings); applySettingsToUI(); showToast("Portada restaurada."); }
+function resetHeroPhoto() { settings.heroImg = ""; setStore("ab_settings", settings); cloudSave("settings", "1", settings); applySettingsToUI(); showToast("Portada restaurada."); }
 
 function copyOwnerCard() { if (navigator.clipboard) navigator.clipboard.writeText(OWNER_CARD).catch(() => {}); showToast("Tarjeta copiada: " + OWNER_CARD); }
 function selectPlanToPay(planName, price, days) {
@@ -638,7 +641,7 @@ function closeLightbox() { document.getElementById("lightboxModal").style.displa
 function requestStyleFromLightbox() { closeLightbox(); if (services.length && !selectedServices.length) selectedServices = [services[0].id]; renderServices(); openPage("agenda"); goToStep(1); }
 function uploadPhoto(e) {
   const file = e.target.files[0]; if (!file || file.size > 1.5 * 1024 * 1024) return showToast("Foto máx 1.5 MB.");
-  const r = new FileReader(); r.onload = ev => { const safe = sanitizeImgUrl(ev.target.result); if (safe) { gallery.unshift(safe); gallery = gallery.slice(0, 12); setStore("ab_gallery", gallery); renderGallery(); showToast("Foto subida."); } e.target.value = ""; }; r.readAsDataURL(file);
+  const r = new FileReader(); r.onload = ev => { const safe = sanitizeImgUrl(ev.target.result); if (safe) { gallery.unshift(safe); gallery = gallery.slice(0, 12); setStore("ab_gallery", gallery); renderGallery(); showToast("Foto subida (en memoria)."); } e.target.value = ""; }; r.readAsDataURL(file);
 }
 
 function renderReviews() { document.getElementById("reviewsList").innerHTML = reviews.map(r => `<div class="review-item"><div style="display:flex;justify-content:space-between;"><strong>${escapeHtml(r.name)}</strong><span class="stars">${"★".repeat(r.stars)}</span></div><div style="font-size:0.85rem;color:var(--muted);">${escapeHtml(r.text)}</div></div>`).join(""); }
@@ -694,7 +697,7 @@ function saveSiteSettings() {
   settings.weekText = document.getElementById("cfgWeekText").value.trim() || DEFAULT_SETTINGS.weekText;
   settings.sunText = document.getElementById("cfgSunText").value.trim() || DEFAULT_SETTINGS.sunText;
   settings.lunchNote = document.getElementById("cfgLunchNote").value.trim() || DEFAULT_SETTINGS.lunchNote;
-  setStore("ab_settings", settings); cloudSave("settings", 1, settings); applySettingsToUI(); updateTotals(); renderCart(); showToast("Ajustes guardados.");
+  setStore("ab_settings", settings); cloudSave("settings", "1", settings); applySettingsToUI(); updateTotals(); renderCart(); showToast("Ajustes guardados.");
 }
 
 function adminSaveService() {
@@ -757,7 +760,7 @@ function importBackup(e) {
   r.onload = async ev => {
     try {
       const d = JSON.parse(ev.target.result);
-      if (d.settings) { settings = { ...DEFAULT_SETTINGS, ...d.settings }; setStore("ab_settings", settings); await cloudSave("settings", 1, settings); }
+      if (d.settings) { settings = { ...DEFAULT_SETTINGS, ...d.settings }; setStore("ab_settings", settings); await cloudSave("settings", "1", settings); }
       if (d.publicPageCfg) { publicPageCfg = { ...publicPageCfg, ...d.publicPageCfg }; setStore("ab_public_page", publicPageCfg); }
       if (Array.isArray(d.services)) { services = d.services; setStore("ab_services", services); for (const s of services) await cloudSave("services", s.id, s); }
       if (Array.isArray(d.products)) { products = d.products; setStore("ab_products", products); for (const p of products) await cloudSave("products", p.id, p); }
