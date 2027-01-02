@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="stylesheet" href="style.css" />
 </head>
-<body>
+<body class="auth-locked page-inicio-active">
 
 <header class="topbar">
   <div class="topbar-left">
@@ -31,7 +31,7 @@
   <div class="topbar-actions">
     <button class="icon-circle-btn" type="button" onclick="openPage('avisos')" aria-label="Notificaciones">
       <i class="far fa-bell"></i>
-      <span class="notif-badge" id="topbarNotifCount">1</span>
+      <span class="notif-badge" id="topbarNotifCount" style="display:none;">0</span>
     </button>
     <button class="hamburger-btn" type="button" onclick="toggleSideMenu(true)" aria-label="Abrir menú">
       <span></span><span></span><span></span>
@@ -52,54 +52,83 @@
   <button type="button" class="menu-link" onclick="toggleSideMenu(false); openPage('tienda');"><i class="fas fa-store"></i> Tienda</button>
   <button type="button" class="menu-link" onclick="toggleSideMenu(false); openPage('galeria');"><i class="fas fa-images"></i> Trabajos, Horario y Reseñas</button>
   <hr class="menu-divider" />
-  <button type="button" class="btn btn-gold" onclick="toggleSideMenu(false); openPinModal();"><i class="fas fa-lock"></i> Panel del Barbero</button>
+  <button type="button" class="btn btn-gold" id="menuAdminBtn" style="display:none;" onclick="toggleSideMenu(false); openAdminPanel();"><i class="fas fa-shield-alt"></i> Panel del Barbero / Admin</button>
   <button type="button" class="btn btn-secondary" style="margin-top:8px;" onclick="toggleSideMenu(false); openRegisterBarberModal();"><i class="fas fa-user-plus"></i> ¿Eres barbero? Únete (1 mes gratis)</button>
   <button type="button" class="btn btn-primary" style="margin-top:8px;" onclick="downloadApp()"><i class="fas fa-download"></i> Descargar Aplicación</button>
   <button type="button" class="btn btn-secondary" style="margin-top:8px;" onclick="sharePage()"><i class="fas fa-share-alt"></i> Compartir Página</button>
-  <button type="button" class="btn btn-secondary" style="margin-top:8px; border-color:var(--primary); color:#bef264;" onclick="toggleSideMenu(false); openSuperAdminModal();"><i class="fas fa-shield-alt"></i> Panel Super Admin</button>
+  <button type="button" class="btn btn-secondary" id="menuSuperAdminBtn" style="display:none; margin-top:8px; border-color:var(--primary); color:#bef264;" onclick="toggleSideMenu(false); openSuperAdminModal();"><i class="fas fa-user-shield"></i> Panel Super Admin</button>
+  <button type="button" class="btn btn-secondary" style="margin-top:8px;" onclick="handleAuthLogout()"><i class="fas fa-sign-out-alt"></i> Cerrar sesión</button>
 </nav>
 <div class="menu-overlay" id="menuOverlay" onclick="toggleSideMenu(false)"></div>
 
 <main class="container">
-  <!-- PÁGINA 1: INICIO -->
+  <!-- PÁGINA 1: ACCESO / INICIO -->
   <section class="page-view active" id="page-inicio">
     <div class="hero">
       <img id="heroImg" src="1798409224890.jpg" alt="ADENIS R.S BARBER" />
-      <div class="hero-cta-overlay">
+      <div class="hero-cta-overlay" id="heroAuthedCta" style="display:none;">
         <button type="button" class="btn btn-primary" onclick="openPage('agenda')"><i class="fas fa-calendar-check"></i> Agendar ahora</button>
         <button type="button" class="btn btn-gold" onclick="openPage('agenda'); goToStep(1);"><i class="fas fa-tags"></i> Ver precios</button>
       </div>
     </div>
 
-    <div class="quick-grid">
-      <button type="button" class="quick-tile" onclick="openPage('agenda')">
-        <i class="fas fa-cut"></i>
-        <strong>Agendar Cita</strong>
-        <span>Elige servicio y hora</span>
-      </button>
-      <button type="button" class="quick-tile" onclick="openPage('tienda')">
-        <i class="fas fa-store"></i>
-        <strong>Tienda</strong>
-        <span>Herramientas y cuidado</span>
-      </button>
-      <button type="button" class="quick-tile" onclick="openPage('fidelidad')">
-        <i class="fas fa-crown"></i>
-        <strong>Fidelidad</strong>
-        <span>5.º 50% / 10.º Gratis</span>
-      </button>
-      <button type="button" class="quick-tile" onclick="openPage('citas')">
-        <i class="fas fa-calendar-times"></i>
-        <strong>Mis Citas</strong>
-        <span>Cancelar o reagendar</span>
-      </button>
+    <div class="card" id="authCard">
+      <div class="section-title"><i class="fas fa-user-lock"></i> Iniciar sesión</div>
+      <div class="auth-mode-tabs">
+        <button type="button" class="auth-tab active" id="tabAuthLogin" onclick="setAuthMode('login')">Ya tienes cuenta</button>
+        <button type="button" class="auth-tab" id="tabAuthRegister" onclick="setAuthMode('register')">Regístrate</button>
+      </div>
+
+      <form id="authLoginForm" onsubmit="handleAuthLogin(event)">
+        <label for="loginContact">Teléfono o correo</label>
+        <input type="text" id="loginContact" placeholder="Ej: 5363139145" required />
+        <label for="loginPass">Contraseña o PIN</label>
+        <input type="password" id="loginPass" placeholder="Escribe tu PIN o contraseña" required />
+        <button type="submit" class="btn btn-primary" style="margin-top:12px;">Entrar</button>
+      </form>
+
+      <form id="authRegisterForm" style="display:none;" onsubmit="handleAuthRegister(event)">
+        <label for="regFullName">Nombre completo</label>
+        <input type="text" id="regFullName" placeholder="Tu nombre y apellido" required />
+        <label for="regContact">Teléfono o correo</label>
+        <input type="text" id="regContact" placeholder="Ej: 5363139145" required />
+        <label for="regPass">Crea una contraseña o PIN (mín. 4)</label>
+        <input type="password" id="regPass" minlength="4" placeholder="Mínimo 4 caracteres" required />
+        <button type="submit" class="btn btn-gold" style="margin-top:12px;">Crear cuenta</button>
+      </form>
     </div>
 
-    <div class="card">
-      <div class="section-title"><i class="fas fa-compass"></i> Más Secciones</div>
-      <div class="btn-row" style="margin-top:0; flex-direction:column;">
-        <button type="button" class="btn btn-secondary" onclick="openPage('avisos')"><i class="far fa-bell"></i> Ver Notificaciones y Avisos</button>
-        <button type="button" class="btn btn-secondary" onclick="openPage('galeria')"><i class="fas fa-images"></i> Trabajos, Horario y Reseñas</button>
-        <button type="button" class="btn btn-gold" onclick="openPinModal()"><i class="fas fa-wallet"></i> Finanzas y Panel del Barbero</button>
+    <div id="authedHomeContent" style="display:none;">
+      <div class="quick-grid">
+        <button type="button" class="quick-tile" onclick="openPage('agenda')">
+          <i class="fas fa-cut"></i>
+          <strong>Agendar Cita</strong>
+          <span>Elige servicio y hora</span>
+        </button>
+        <button type="button" class="quick-tile" onclick="openPage('tienda')">
+          <i class="fas fa-store"></i>
+          <strong>Tienda</strong>
+          <span>Herramientas y cuidado</span>
+        </button>
+        <button type="button" class="quick-tile" onclick="openPage('fidelidad')">
+          <i class="fas fa-crown"></i>
+          <strong>Fidelidad</strong>
+          <span>5.º 50% / 10.º Gratis</span>
+        </button>
+        <button type="button" class="quick-tile" onclick="openPage('citas')">
+          <i class="fas fa-calendar-times"></i>
+          <strong>Mis Citas</strong>
+          <span>Cancelar o reagendar</span>
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><i class="fas fa-compass"></i> Más Secciones</div>
+        <div class="btn-row" style="margin-top:0; flex-direction:column;">
+          <button type="button" class="btn btn-secondary" onclick="openPage('avisos')"><i class="far fa-bell"></i> Ver Notificaciones y Avisos</button>
+          <button type="button" class="btn btn-secondary" onclick="openPage('galeria')"><i class="fas fa-images"></i> Trabajos, Horario y Reseñas</button>
+          <button type="button" class="btn btn-gold" id="homeAdminBtn" style="display:none;" onclick="openAdminPanel()"><i class="fas fa-shield-alt"></i> Panel de Administración</button>
+        </div>
       </div>
     </div>
   </section>
@@ -107,17 +136,56 @@
   <!-- PÁGINA 2: AVISOS -->
   <section class="page-view" id="page-avisos">
     <div class="card" id="noticesCard">
-      <div class="section-title"><i class="far fa-bell"></i> Notificaciones</div>
-      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">Consulta nuevas reservas, recordatorios de hoy y avisos de suscripción.</p>
-      <button class="btn btn-secondary" type="button" onclick="openPinModal()"><i class="fas fa-cog"></i> Configurar avisos</button>
+      <div class="section-title"><i class="far fa-bell"></i> Notificaciones Push</div>
+      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">Activa las notificaciones en este dispositivo y elige qué avisos mostrar.</p>
+
+      <button type="button" class="btn btn-primary" id="enablePushBtn" style="margin-bottom:12px;" onclick="enablePushNotifications()">
+        <i class="fas fa-bell"></i> Activar notificaciones en este dispositivo
+      </button>
+
+      <div class="switch-row">
+        <div>
+          <strong class="switch-title">Reservas pendientes</strong>
+          <span class="switch-sub">Mostrar contador de nuevas citas</span>
+        </div>
+        <label class="switch-control" aria-label="Interruptor de reservas pendientes">
+          <input type="checkbox" id="notifBookingsToggle" onchange="saveNotifPrefs()" />
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+
+      <div class="switch-row">
+        <div>
+          <strong class="switch-title">Pedidos de tienda</strong>
+          <span class="switch-sub">Mostrar contador de pedidos por entregar</span>
+        </div>
+        <label class="switch-control" aria-label="Interruptor de pedidos de tienda">
+          <input type="checkbox" id="notifOrdersToggle" onchange="saveNotifPrefs()" />
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+
+      <div class="switch-row">
+        <div>
+          <strong class="switch-title">Recordatorios push</strong>
+          <span class="switch-sub">Recibir avisos automáticos de citas</span>
+        </div>
+        <label class="switch-control" aria-label="Interruptor de recordatorios push">
+          <input type="checkbox" id="notifRemindersToggle" onchange="saveNotifPrefs()" />
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+
       <div class="notice-banner-box">
         <h4>Tu barbería, siempre activa</h4>
         <p>Gestiona tus turnos, pedidos de tienda y renovaciones desde tu panel.</p>
-        <button class="btn btn-primary" type="button" onclick="openPinModal()">Abrir panel / Suscripción</button>
+        <button class="btn btn-primary" type="button" onclick="openAdminPanel()">Abrir panel / Suscripción</button>
       </div>
+
       <div class="notice-sublist">
-        <div><strong>Reservas sin leer</strong><span id="unreadBookingsCount">0 pendientes</span></div>
-        <div><strong>Recordatorios de hoy y mañana</strong><span>Envío manual por WhatsApp</span></div>
+        <div><strong>Reservas pendientes</strong><span id="unreadBookingsCount">0 pendientes</span></div>
+        <div><strong>Pedidos pendientes</strong><span id="unreadOrdersCount">0 pendientes</span></div>
+        <div><strong>Estado del dispositivo</strong><span id="pushDeviceStatus">Sin activar</span></div>
       </div>
     </div>
   </section>
@@ -226,7 +294,7 @@
       <div class="step-pane" id="stepDone" style="text-align:center;">
         <i class="fas fa-check-circle" style="font-size:2.4rem; color:var(--gold); margin-bottom:8px;"></i>
         <h3 style="margin-bottom:6px;">Solicitud recibida</h3>
-        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:10px;">Tu cita está <strong>pendiente de confirmación</strong>. Envía ahora el mensaje a mi número:</p>
+        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:10px;">Tu cita está <strong>pendiente de confirmación</strong>.</p>
         <div id="doneLoyaltyNotice" class="loyalty-alert" style="display:none;"></div>
         <div class="btn-row" style="flex-direction:column;">
           <a id="sendWaLink" class="btn btn-wa" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> Enviar mensaje por WhatsApp</a>
@@ -240,7 +308,6 @@
   <section class="page-view" id="page-citas">
     <div class="card" id="manageBookingCard">
       <div class="section-title"><i class="fas fa-calendar-times"></i> Gestionar o Cancelar mi Cita</div>
-      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:8px;">¿Tuviste un imprevisto? Ingresa tu WhatsApp para ver tu próxima cita, cancelarla o reagendarla.</p>
       <div class="loyalty-check-row">
         <input type="tel" id="managePhoneInput" placeholder="Tu número de WhatsApp" />
         <button class="btn btn-secondary" type="button" style="width:auto; padding:0 14px;" onclick="lookupClientBookings()">Buscar</button>
@@ -304,7 +371,6 @@
     <div class="card">
       <div class="section-title"><i class="fas fa-star"></i> Reseñas de Clientes</div>
       <div id="reviewsList"></div>
-      <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;">
       <input type="text" id="revName" placeholder="Tu nombre" style="margin-bottom:6px;">
       <select id="revStars" style="margin-bottom:6px;">
         <option value="5">⭐⭐⭐⭐⭐ (5)</option>
@@ -318,90 +384,57 @@
     </div>
   </section>
 
-  <!-- PÁGINA 8: AJUSTES RÁPIDOS + MI PÁGINA PÚBLICA -->
+  <!-- PÁGINA 8: AJUSTES -->
   <section class="page-view" id="page-ajustes">
     <div class="public-page-card">
       <div class="pp-header">
         <h3 class="pp-title">Mi página pública</h3>
-        <span class="pp-status" id="ppStatusBadge">
-          <i class="fas fa-circle"></i> <span id="ppStatusText">No disponible al público</span>
-        </span>
+        <span class="pp-status" id="ppStatusBadge"><i class="fas fa-circle"></i> <span id="ppStatusText">No disponible al público</span></span>
       </div>
-
       <div class="pp-url-box">
         <span id="ppUrlText">Cargando enlace...</span>
-        <button type="button" class="pp-url-copy-icon" onclick="copyPublicUrl()" aria-label="Copiar enlace">
-          <i class="far fa-copy"></i>
-        </button>
+        <button type="button" class="pp-url-copy-icon" onclick="copyPublicUrl()" aria-label="Copiar enlace"><i class="far fa-copy"></i></button>
       </div>
-
       <div class="pp-actions">
-        <button type="button" class="pp-btn" onclick="copyPublicUrl()">
-          <i class="far fa-copy"></i> Copiar
-        </button>
-        <button type="button" class="pp-btn" onclick="sharePage()">
-          <i class="fas fa-share-alt"></i> Compartir
-        </button>
-        <button type="button" class="pp-btn" onclick="openPublicQR()">
-          <i class="fas fa-qrcode"></i> Mi QR
-        </button>
+        <button type="button" class="pp-btn" onclick="copyPublicUrl()"><i class="far fa-copy"></i> Copiar</button>
+        <button type="button" class="pp-btn" onclick="sharePage()"><i class="fas fa-share-alt"></i> Compartir</button>
+        <button type="button" class="pp-btn" onclick="openPublicQR()"><i class="fas fa-qrcode"></i> Mi QR</button>
       </div>
-
-      <button type="button" class="pp-config-link" onclick="togglePublicConfig()">
-        Configurar mi página <i class="fas fa-chevron-right"></i>
-      </button>
-
+      <button type="button" class="pp-config-link" onclick="togglePublicConfig()">Configurar mi página <i class="fas fa-chevron-right"></i></button>
       <div id="ppConfigBox" class="pp-config-box" style="display:none;">
-        <label for="ppCustomUrl">Enlace personalizado (opcional, si no se usa el de GitHub Pages):</label>
+        <label for="ppCustomUrl">Enlace personalizado:</label>
         <input type="url" id="ppCustomUrl" placeholder="https://tu-usuario.github.io/tu-repo/" />
-        <label class="pp-toggle-label">
-          <input type="checkbox" id="ppIsPublicToggle" />
-          <span>Página disponible al público</span>
-        </label>
-        <button type="button" class="btn btn-primary" style="margin-top:10px; padding:9px;" onclick="savePublicPageConfig()">
-          Guardar cambios
-        </button>
+        <label class="pp-toggle-label"><input type="checkbox" id="ppIsPublicToggle" /> <span>Página disponible al público</span></label>
+        <button type="button" class="btn btn-primary" style="margin-top:10px; padding:9px;" onclick="savePublicPageConfig()">Guardar cambios</button>
       </div>
-
       <div id="ppQrContainer" class="pp-qr-container" style="display:none;">
         <img id="ppQrImg" alt="Código QR de mi página" />
-        <button type="button" class="btn btn-secondary" style="margin-top:8px; padding:7px;" onclick="document.getElementById('ppQrContainer').style.display='none'">
-          Cerrar QR
-        </button>
+        <button type="button" class="btn btn-secondary" style="margin-top:8px; padding:7px;" onclick="document.getElementById('ppQrContainer').style.display='none'">Cerrar QR</button>
       </div>
     </div>
 
     <div class="card">
       <div class="section-title"><i class="fas fa-sliders-h"></i> Ajustes y Accesos</div>
       <div class="btn-row" style="margin-top:0; flex-direction:column;">
-        <button type="button" class="btn btn-gold" onclick="openPinModal()"><i class="fas fa-lock"></i> Panel del Barbero / Finanzas</button>
+        <button type="button" class="btn btn-gold" id="settingsAdminBtn" style="display:none;" onclick="openAdminPanel()"><i class="fas fa-shield-alt"></i> Panel de Administración</button>
         <button type="button" class="btn btn-secondary" onclick="openRegisterBarberModal()"><i class="fas fa-user-plus"></i> ¿Eres barbero? Únete (1 mes gratis)</button>
         <button type="button" class="btn btn-primary" onclick="downloadApp()"><i class="fas fa-download"></i> Descargar Aplicación</button>
         <button type="button" class="btn btn-secondary" onclick="sharePage()"><i class="fas fa-share-alt"></i> Compartir Página</button>
-        <button type="button" class="btn btn-secondary" onclick="openSuperAdminModal()"><i class="fas fa-shield-alt"></i> Panel Super Admin</button>
+        <button type="button" class="btn btn-secondary" id="settingsSuperAdminBtn" style="display:none;" onclick="openSuperAdminModal()"><i class="fas fa-user-shield"></i> Panel Super Admin</button>
+        <button type="button" class="btn btn-secondary" onclick="handleAuthLogout()"><i class="fas fa-sign-out-alt"></i> Cerrar sesión</button>
       </div>
     </div>
   </section>
 
-  <div class="footer">© 2026 <span id="footerBrand">ADENIS R.S BARBER</span> &bull; <span id="footerPhone">+53 63139145</span></div>
+  <div class="footer">&copy; 2027 <span id="footerBrand">ADENIS R.S BARBER</span> &bull; <span id="footerPhone">+53 63139145</span></div>
 </main>
 
 <nav class="bottom-nav" id="bottomNav" aria-label="Navegación inferior">
-  <button type="button" class="bnav-btn active" data-tab="inicio" onclick="openPage('inicio')">
-    <i class="fas fa-home"></i><span>Inicio</span>
-  </button>
-  <button type="button" class="bnav-btn" data-tab="agenda" onclick="openPage('agenda')">
-    <i class="fas fa-calendar-alt"></i><span>Agenda</span>
-  </button>
-  <button type="button" class="bnav-btn" data-tab="tienda" onclick="openPage('tienda')">
-    <i class="fas fa-store"></i><span>Tienda</span>
-  </button>
-  <button type="button" class="bnav-btn" data-tab="galeria" onclick="openPage('galeria')">
-    <i class="fas fa-images"></i><span>Galería</span>
-  </button>
-  <button type="button" class="bnav-btn" data-tab="ajustes" onclick="openPage('ajustes')">
-    <i class="fas fa-sliders-h"></i><span>Ajustes</span>
-  </button>
+  <button type="button" class="bnav-btn active" data-tab="inicio" onclick="openPage('inicio')"><i class="fas fa-home"></i><span>Inicio</span></button>
+  <button type="button" class="bnav-btn" data-tab="agenda" onclick="openPage('agenda')"><i class="fas fa-calendar-alt"></i><span>Agenda</span></button>
+  <button type="button" class="bnav-btn" data-tab="tienda" onclick="openPage('tienda')"><i class="fas fa-store"></i><span>Tienda</span></button>
+  <button type="button" class="bnav-btn" data-tab="galeria" onclick="openPage('galeria')"><i class="fas fa-images"></i><span>Galería</span></button>
+  <button type="button" class="bnav-btn" data-tab="ajustes" onclick="openPage('ajustes')"><i class="fas fa-sliders-h"></i><span>Ajustes</span></button>
 </nav>
 
 <div class="modal-bg" id="lightboxModal">
@@ -427,7 +460,7 @@
     <button type="button" onclick="toggleBot()" style="background:none;border:none;color:#090d07;font-size:1.1rem;cursor:pointer;">&times;</button>
   </div>
   <div class="bot-msgs" id="botMsgs">
-    <div class="msg bot">¡Hola! Soy el asistente de ADENIS R.S BARBER. Pregúntame por precios, horarios, domicilio, fidelidad o pagos.</div>
+    <div class="msg bot">¡Hola! Pregúntame por precios, horarios, domicilio, fidelidad o pagos.</div>
   </div>
   <div class="bot-input-row">
     <input type="text" id="botInput" placeholder="Escribe tu pregunta..." onkeydown="if(event.key==='Enter') sendBotMsg()">
@@ -452,12 +485,13 @@
 <div class="modal-bg" id="adminModal">
   <div class="modal">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3><i class="fas fa-lock" style="color:var(--gold)"></i> Panel del Barbero</h3>
+      <h3><i class="fas fa-shield-alt" style="color:var(--gold)"></i> Panel de Administración</h3>
       <button type="button" onclick="closeAdmin()" style="background:none;border:none;color:#fff;font-size:1.4rem;cursor:pointer;">&times;</button>
     </div>
-    <div id="subBanner" class="sub-banner ok"></div>
+    <div id="subBanner" class="sub-banner ok">Cuenta de administrador activa</div>
+
     <div class="admin-item" style="margin-bottom:12px;">
-      <strong style="color:var(--gold); display:block; margin-bottom:6px;">Renovar Plan (Transferencia CUP)</strong>
+      <strong style="color:var(--gold); display:block; margin-bottom:6px;">Renovar Plan / Membresía (CUP)</strong>
       <div style="font-size:0.8rem; margin-bottom:8px;">
         Tarjeta Admin: <strong>9212-1299-7180-2139</strong>
         <button type="button" class="copy-btn" style="margin-top:6px;" onclick="copyOwnerCard()">Copiar tarjeta del dueño</button>
@@ -468,6 +502,7 @@
         <button type="button" class="plan-btn" onclick="selectPlanToPay('6 Meses', 5000, 180)"><strong>5000 CUP</strong><br/>6 Meses</button>
         <button type="button" class="plan-btn" onclick="selectPlanToPay('1 Año', 10000, 365)"><strong>10000 CUP</strong><br/>1 Año</button>
       </div>
+      <div id="superAdminBarbersList" style="margin-top:10px;"></div>
     </div>
 
     <div id="barberPanelContent">
@@ -539,6 +574,12 @@
 
       <div class="admin-settings-card">
         <div class="admin-settings-title"><i class="fas fa-sliders-h"></i> Ajustes de la Página y Horarios</div>
+        <label for="cfgBarberPhoto">Foto de perfil actual (solo tu panel):</label>
+        <input type="file" id="cfgBarberPhoto" accept="image/*" style="margin-bottom:6px;" />
+        <div id="cfgBarberPhotoPreviewWrap" style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <img id="cfgBarberPhotoPreview" src="1798409224890.jpg" alt="Portada actual" class="topbar-logo" />
+          <button type="button" class="btn btn-secondary" style="width:auto;padding:6px 10px;font-size:0.8rem;" onclick="clearBarberPhoto()">Quitar foto</button>
+        </div>
         <label for="cfgShopName">Nombre de la Barbería:</label><input type="text" id="cfgShopName" />
         <label for="cfgPhone">Teléfono WhatsApp (con 53):</label><input type="text" id="cfgPhone" />
         <label for="cfgMuni">Municipio / Ubicación:</label><input type="text" id="cfgMuni" />
@@ -567,7 +608,7 @@
       <h3><i class="fas fa-shield-alt" style="color:var(--primary)"></i> Panel Super Admin</h3>
       <button type="button" onclick="closeSuperAdmin()" style="background:none;border:none;color:#fff;font-size:1.4rem;cursor:pointer;">&times;</button>
     </div>
-    <div id="superAdminBarbersList"></div>
+    <div id="superAdminMultiBarbersList"></div>
   </div>
 </div>
 
