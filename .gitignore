@@ -9,7 +9,7 @@ desktop.ini
 *.swp
 *.swo
 
-# Dependencias / builds (por si agregas herramientas luego)
+# Dependencias / builds
 node_modules/
 dist/
 build/
