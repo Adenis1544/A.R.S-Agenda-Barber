@@ -10,9 +10,38 @@ const APP_ICON = "1000066179.jpg";
 // Claves de Supabase ya configuradas
 const SUPABASE_URL = "https://ubrtcolzsriuhwqsuljq.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_Zf9WovqBGMONLRj4dS-RCQ__eOMhjFv";
+const STORAGE_BUCKET = "barber-images";
 const cloud = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   : null;
+
+async function uploadImageToSupabase(file, folder = "uploads") {
+  if (!cloud) throw new Error("Supabase no está conectado.");
+  const rawExt = (file.name && file.name.includes(".")) ? file.name.split(".").pop() : "jpg";
+  const ext = (rawExt || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+  const { error } = await cloud.storage
+    .from(STORAGE_BUCKET)
+    .upload(path, file, {
+      cacheControl: "3600",
+      upsert: false,
+      contentType: file.type || `image/${ext === "jpg" ? "jpeg" : ext}`
+    });
+  if (error) throw error;
+
+  const { data } = cloud.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+  return data.publicUrl;
+}
+
+function readFileAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = (ev) => resolve(ev.target.result);
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
 
 const DEFAULT_SETTINGS = {
   shopName: "ADENIS R.S BARBER",
@@ -372,16 +401,29 @@ function registerNewBarber() {
   showToast(`¡Cuenta creada! Tienes 30 días gratis. Entra con tu PIN: ${pin}`);
 }
 
-function changeHeroPhoto(e) {
+async function changeHeroPhoto(e) {
   const file = e.target.files[0]; if (!file) return;
-  if (file.size > 1.5 * 1024 * 1024) { e.target.value = ""; return showToast("Usa una imagen menor a 1.5 MB."); }
-  const r = new FileReader();
-  r.onload = ev => {
-    settings.heroImg = sanitizeImgUrl(ev.target.result);
-    if (setStore("ab_settings", settings)) { cloudSave("settings", "1", settings); applySettingsToUI(); showToast("Portada actualizada."); }
+  if (file.size > 5 * 1024 * 1024) { e.target.value = ""; return showToast("Usa una imagen menor a 5 MB."); }
+  try {
+    let imgUrl = "";
+    if (cloud) {
+      imgUrl = await uploadImageToSupabase(file, "hero");
+    } else {
+      if (file.size > 1.5 * 1024 * 1024) { e.target.value = ""; return showToast("Usa una imagen menor a 1.5 MB."); }
+      imgUrl = await readFileAsDataURL(file);
+    }
+    settings.heroImg = sanitizeImgUrl(imgUrl);
+    if (setStore("ab_settings", settings)) {
+      await cloudSave("settings", "1", settings);
+      applySettingsToUI();
+      showToast("Portada actualizada.");
+    }
+  } catch (err) {
+    console.warn("Hero upload error:", err);
+    showToast("Error subiendo portada: " + (err.message || "intenta de nuevo"));
+  } finally {
     e.target.value = "";
-  };
-  r.readAsDataURL(file);
+  }
 }
 function resetHeroPhoto() { settings.heroImg = ""; setStore("ab_settings", settings); cloudSave("settings", "1", settings); applySettingsToUI(); showToast("Portada restaurada."); }
 
@@ -639,9 +681,31 @@ function renderGallery() {
 function openLightbox(idx) { const src = gallery[idx]; if (!src) return; document.getElementById("lightboxImg").src = src; document.getElementById("lightboxModal").style.display = "flex"; }
 function closeLightbox() { document.getElementById("lightboxModal").style.display = "none"; }
 function requestStyleFromLightbox() { closeLightbox(); if (services.length && !selectedServices.length) selectedServices = [services[0].id]; renderServices(); openPage("agenda"); goToStep(1); }
-function uploadPhoto(e) {
-  const file = e.target.files[0]; if (!file || file.size > 1.5 * 1024 * 1024) return showToast("Foto máx 1.5 MB.");
-  const r = new FileReader(); r.onload = ev => { const safe = sanitizeImgUrl(ev.target.result); if (safe) { gallery.unshift(safe); gallery = gallery.slice(0, 12); setStore("ab_gallery", gallery); renderGallery(); showToast("Foto subida (en memoria)."); } e.target.value = ""; }; r.readAsDataURL(file);
+async function uploadPhoto(e) {
+  const file = e.target.files[0]; if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { e.target.value = ""; return showToast("Foto máx 5 MB."); }
+  try {
+    let imgUrl = "";
+    if (cloud) {
+      imgUrl = await uploadImageToSupabase(file, "gallery");
+    } else {
+      if (file.size > 1.5 * 1024 * 1024) { e.target.value = ""; return showToast("Foto máx 1.5 MB."); }
+      imgUrl = await readFileAsDataURL(file);
+    }
+    const safe = sanitizeImgUrl(imgUrl);
+    if (safe) {
+      gallery.unshift(safe);
+      gallery = gallery.slice(0, 12);
+      setStore("ab_gallery", gallery);
+      renderGallery();
+      showToast("Foto subida a Supabase.");
+    }
+  } catch (err) {
+    console.warn("Gallery upload error:", err);
+    showToast("Error subiendo foto: " + (err.message || "intenta de nuevo"));
+  } finally {
+    e.target.value = "";
+  }
 }
 
 function renderReviews() { document.getElementById("reviewsList").innerHTML = reviews.map(r => `<div class="review-item"><div style="display:flex;justify-content:space-between;"><strong>${escapeHtml(r.name)}</strong><span class="stars">${"★".repeat(r.stars)}</span></div><div style="font-size:0.85rem;color:var(--muted);">${escapeHtml(r.text)}</div></div>`).join(""); }
@@ -700,94 +764,37 @@ function saveSiteSettings() {
   setStore("ab_settings", settings); cloudSave("settings", "1", settings); applySettingsToUI(); updateTotals(); renderCart(); showToast("Ajustes guardados.");
 }
 
-function adminSaveService() {
+async function adminSaveService() {
   const editId = document.getElementById("admSrvId").value.trim(), name = document.getElementById("admSrvName").value.trim();
   const price = parseInt(document.getElementById("admSrvPrice").value, 10), mins = parseInt(document.getElementById("admSrvMins").value, 10) || 30;
   const category = document.getElementById("admSrvCat").value || "Cortes", file = document.getElementById("admSrvPhoto").files[0];
   if (!name || price <= 0) return showToast("Datos inválidos.");
-  const commit = (imgData) => {
-    let target;
-    if (editId) { target = services.find(s => s.id === editId); if (!target) return; target.name = name; target.price = price; target.mins = mins; target.category = category; if (imgData !== undefined) target.img = sanitizeImgUrl(imgData); }
-    else { target = { id: "srv_" + Date.now(), name, category, price, mins, img: sanitizeImgUrl(imgData || "") }; services.unshift(target); }
-    setStore("ab_services", services); cloudSave("services", target.id, target); adminCancelEditService(); renderServices(); renderAdminServices(); showToast("Servicio guardado.");
-  };
-  if (!file) return commit(editId ? undefined : "");
-  const r = new FileReader(); r.onload = ev => commit(ev.target.result); r.readAsDataURL(file);
-}
-function adminEditService(id) { const s = services.find(x => x.id === id); if (!s) return; document.getElementById("admSrvId").value = s.id; document.getElementById("admSrvName").value = s.name; document.getElementById("admSrvPrice").value = s.price; document.getElementById("admSrvMins").value = s.mins; document.getElementById("admSrvCat").value = s.category || "Cortes"; document.getElementById("admSrvSubmitBtn").textContent = "Guardar cambios"; document.getElementById("admSrvCancelBtn").style.display = "inline-flex"; }
-function adminCancelEditService() { ["admSrvId","admSrvName","admSrvPrice","admSrvMins","admSrvPhoto"].forEach(id => { document.getElementById(id).value = ""; }); document.getElementById("admSrvSubmitBtn").textContent = "Agregar servicio"; document.getElementById("admSrvCancelBtn").style.display = "none"; }
-function adminDeleteService(id) { if (!confirm("¿Quitar?")) return; services = services.filter(s => s.id !== id); setStore("ab_services", services); cloudDelete("services", id); renderServices(); renderAdminServices(); }
-function renderAdminServices() { document.getElementById("adminServicesList").innerHTML = services.map(s => `<div class="adm-srv-row"><div><strong>${escapeHtml(s.name)}</strong> • ${s.price} CUP</div><div style="display:flex;gap:5px;"><button onclick="adminEditService('${s.id}')">Editar</button><button onclick="adminDeleteService('${s.id}')">Quitar</button></div></div>`).join(""); }
 
-function adminAddProduct() {
-  const name = document.getElementById("admProdName").value.trim(), price = parseInt(document.getElementById("admProdPrice").value, 10);
-  const desc = document.getElementById("admProdDesc").value.trim() || "Artículo de barbería.", category = document.getElementById("admProdCat").value || "Herramientas", file = document.getElementById("admProdPhoto").files[0];
-  if (!name || price <= 0) return showToast("Datos inválidos.");
-  const save = (img = "") => { const p = { id: "p_" + Date.now(), name, category, desc, price, img: sanitizeImgUrl(img) }; products.unshift(p); setStore("ab_products", products); cloudSave("products", p.id, p); ["admProdName","admProdPrice","admProdDesc","admProdPhoto"].forEach(id => { document.getElementById(id).value = ""; }); renderShop(); renderAdminShop(); showToast("Producto agregado."); };
-  if (!file) return save("");
-  const r = new FileReader(); r.onload = ev => save(ev.target.result); r.readAsDataURL(file);
-}
-function adminDeleteProduct(id) { if (!confirm("¿Quitar?")) return; products = products.filter(p => p.id !== id); setStore("ab_products", products); cloudDelete("products", id); renderShop(); renderAdminShop(); }
-function renderAdminShop() { document.getElementById("adminShopList").innerHTML = products.map(p => `<div class="adm-prod-row"><div><strong>${escapeHtml(p.name)}</strong> • ${p.price} CUP</div><button onclick="adminDeleteProduct('${p.id}')">Quitar</button></div>`).join(""); }
-
-function renderAdmin() {
-  const paidDate = b => b.paidDate || b.date;
-  const cash = bookings.filter(b => paidDate(b) === todayStr && b.status === "Completada" && b.payment === "Efectivo").reduce((a, b) => a + b.total, 0);
-  const trans = bookings.filter(b => paidDate(b) === todayStr && b.status === "Completada" && b.payment === "Transferencia").reduce((a, b) => a + b.total, 0);
-  const exp = expenses.filter(e => e.date === todayStr).reduce((a, b) => a + b.amount, 0);
-  const completed = bookings.filter(b => b.status === "Completada");
-  document.getElementById("statCash").textContent = cash + " CUP";
-  document.getElementById("statTrans").textContent = trans + " CUP";
-  document.getElementById("statExp").textContent = exp + " CUP";
-  document.getElementById("statNet").textContent = (cash + trans - exp) + " CUP";
-  document.getElementById("statTicket").textContent = (completed.length ? Math.round(completed.reduce((a, b) => a + b.total, 0) / completed.length) : 0) + " CUP";
-  document.getElementById("pausedList").textContent = pausedDates.length ? "Días libres: " + pausedDates.join(", ") : "Ninguno.";
-  renderAdminServices(); renderAdminShop();
-  document.getElementById("adminBookings").innerHTML = [...bookings].reverse().map(b => `<div class="admin-item"><strong>${escapeHtml(b.name)}</strong> • ${escapeHtml(b.date)} ${escapeHtml(formatSlot12h(b.time))} • ${b.total} CUP (${escapeHtml(b.status)})<div style="display:flex;gap:6px;margin-top:6px;"><button class="btn btn-secondary" style="width:auto;padding:5px 8px;font-size:0.75rem;" onclick="setStatus(${b.id},'Confirmada')">Conf.</button><button class="btn btn-primary" style="width:auto;padding:5px 8px;font-size:0.75rem;" onclick="setStatus(${b.id},'Completada')">Cobrar ✓</button><button class="btn btn-secondary" style="width:auto;padding:5px 8px;font-size:0.75rem;color:#f87171;" onclick="deleteBooking(${b.id})">Borrar</button></div></div>`).join("") || "<p style='color:var(--muted);'>Sin citas.</p>";
-  document.getElementById("adminOrders").innerHTML = [...orders].reverse().map(o => `<div class="admin-item"><strong>${escapeHtml(o.buyerName)}</strong> • ${escapeHtml(o.items)} • ${o.total} CUP (${escapeHtml(o.status)})<div style="display:flex;gap:6px;margin-top:6px;"><button class="btn btn-primary" style="width:auto;padding:5px 8px;font-size:0.75rem;" onclick="setOrderStatus(${o.id},'Entregado')">Entregado</button><button class="btn btn-secondary" style="width:auto;padding:5px 8px;font-size:0.75rem;color:#f87171;" onclick="deleteOrder(${o.id})">Borrar</button></div></div>`).join("") || "<p style='color:var(--muted);'>Sin pedidos.</p>";
-}
-function setStatus(id, status) { const b = bookings.find(x => x.id === id); if (!b) return; b.status = status; if (status === "Completada") b.paidDate = getLocalTodayISO(); setStore("ab_bookings", bookings); cloudSave("bookings", b.id, b); renderAdmin(); renderTimes(); updateNotifCounters(); }
-function deleteBooking(id) { if (!confirm("¿Eliminar?")) return; bookings = bookings.filter(x => x.id !== id); setStore("ab_bookings", bookings); cloudDelete("bookings", id); renderAdmin(); renderTimes(); updateNotifCounters(); }
-function setOrderStatus(id, status) { const o = orders.find(x => x.id === id); if (!o) return; o.status = status; setStore("ab_orders", orders); cloudSave("orders", o.id, o); renderAdmin(); }
-function deleteOrder(id) { if (!confirm("¿Eliminar?")) return; orders = orders.filter(x => x.id !== id); setStore("ab_orders", orders); cloudDelete("orders", id); renderAdmin(); }
-function addExpense() { const desc = document.getElementById("expDesc").value.trim(), amount = parseFloat(document.getElementById("expAmt").value); if (!desc || amount <= 0) return; expenses.push({ date: getLocalTodayISO(), desc, amount }); setStore("ab_expenses", expenses); renderAdmin(); }
-function togglePauseDate() { const d = document.getElementById("pauseDateInput").value; if (!d) return; pausedDates = pausedDates.includes(d) ? pausedDates.filter(x => x !== d) : [...pausedDates, d]; setStore("ab_paused", pausedDates); renderAdmin(); renderTimes(); }
-function generateQR() { const targetUrl = getEffectivePublicUrl(); document.getElementById("qrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(targetUrl)}`; document.getElementById("qrBox").style.display = "block"; }
-function exportBackup() { const blob = new Blob([JSON.stringify({ settings, services, bookings, orders, expenses, pausedDates, gallery, products, reviews, barbers, publicPageCfg }, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `respaldo-barber-${getLocalTodayISO()}.json`; a.click(); }
-function importBackup(e) {
-  const f = e.target.files[0]; if (!f) return;
-  const r = new FileReader();
-  r.onload = async ev => {
+  let imgData = editId ? undefined : "";
+  if (file) {
+    if (file.size > 5 * 1024 * 1024) return showToast("Foto máx 5 MB.");
     try {
-      const d = JSON.parse(ev.target.result);
-      if (d.settings) { settings = { ...DEFAULT_SETTINGS, ...d.settings }; setStore("ab_settings", settings); await cloudSave("settings", "1", settings); }
-      if (d.publicPageCfg) { publicPageCfg = { ...publicPageCfg, ...d.publicPageCfg }; setStore("ab_public_page", publicPageCfg); }
-      if (Array.isArray(d.services)) { services = d.services; setStore("ab_services", services); for (const s of services) await cloudSave("services", s.id, s); }
-      if (Array.isArray(d.products)) { products = d.products; setStore("ab_products", products); for (const p of products) await cloudSave("products", p.id, p); }
-      if (Array.isArray(d.bookings)) { bookings = d.bookings; setStore("ab_bookings", bookings); for (const b of bookings) await cloudSave("bookings", b.id, b); }
-      if (Array.isArray(d.orders)) { orders = d.orders; setStore("ab_orders", orders); for (const o of orders) await cloudSave("orders", o.id, o); }
-      if (Array.isArray(d.expenses)) { expenses = d.expenses; setStore("ab_expenses", expenses); }
-      if (Array.isArray(d.pausedDates)) { pausedDates = d.pausedDates; setStore("ab_paused", pausedDates); }
-      if (Array.isArray(d.gallery)) { gallery = d.gallery.map(sanitizeImgUrl).filter(Boolean); setStore("ab_gallery", gallery); }
-      if (Array.isArray(d.reviews)) { reviews = d.reviews; setStore("ab_reviews", reviews); for (const rv of reviews) await cloudSave("reviews", rv.id || Date.now(), rv); }
-      if (Array.isArray(d.barbers)) { barbers = d.barbers; setStore("ab_barbers", barbers); for (const br of barbers) await cloudSave("barbers", br.id, br); }
-      applySettingsToUI(); renderPublicPageCard(); renderServices(); renderShop(); renderGallery(); renderReviews(); renderAdmin(); updateNotifCounters();
-      showToast("Restaurado y sincronizado.");
-    } catch { showToast("Archivo inválido."); }
-    e.target.value = "";
-  };
-  r.readAsText(f);
+      imgData = cloud ? await uploadImageToSupabase(file, "services") : await readFileAsDataURL(file);
+    } catch (err) {
+      console.warn("Service image upload error:", err);
+      return showToast("Error subiendo imagen del servicio.");
+    }
+  }
+
+  let target;
+  if (editId) {
+    target = services.find(s => s.id === editId); if (!target) return;
+    target.name = name; target.price = price; target.mins = mins; target.category = category;
+    if (imgData !== undefined) target.img = sanitizeImgUrl(imgData);
+  } else {
+    target = { id: "srv_" + Date.now(), name, category, price, mins, img: sanitizeImgUrl(imgData || "") };
+    services.unshift(target);
+  }
+  setStore("ab_services", services);
+  await cloudSave("services", target.id, target);
+  adminCancelEditService();
+  renderServices();
+  renderAdminServices();
+  showToast("Servicio guardado.");
 }
-
-const initialHash = window.location.hash.replace("#", "");
-openPage(VALID_PAGES.includes(initialHash) ? initialHash : "inicio", false);
-
-applySettingsToUI();
-renderPublicPageCard();
-renderLoyaltyStamps(0);
-renderServices();
-renderShop();
-renderGallery();
-renderReviews();
-updateNotifCounters();
-syncFromSupabase();
+function adminEditService(id) { const s = services.find(x => x.id === id); if (!s) return; document.getElementById("admSrvId
